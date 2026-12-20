@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090d14" />
+  <title>CB PRO // v3.5-soccer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-app: #090d14;
+      --bg-card: #111827;
+      --bg-elev: #172033;
+      --bg-input: #0d1320;
+      --border: #24324a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #ff5a36;
+      --accent-2: #22d3ee;
+      --accent-ink: #090d14;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --ok: #34d399;
+      --radius: 14px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="mint"] {
+      --accent: #10b981;
+      --accent-2: #38bdf8;
+      --accent-ink: #05110d;
+    }
+
+    [data-theme="gold"] {
+      --accent: #f59e0b;
+      --accent-2: #60a5fa;
+      --accent-ink: #120d02;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      min-width: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      overflow-wrap: anywhere;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      padding-top: calc(var(--safe-top) + 58px);
+      padding-bottom: calc(var(--safe-bottom) + 86px);
+    }
+
+    .font-display {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: calc(var(--safe-top) + 54px);
+      padding: var(--safe-top) 12px 0;
+      background: rgba(9, 13, 20, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent-2);
+      -webkit-text-fill-color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      padding: 2px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .theme-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .theme-pill {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 32px;
+    }
+
+    .theme-pill.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      -webkit-text-fill-color: var(--accent-ink);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(248, 113, 113, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      -webkit-text-fill-color: #fecaca;
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .error-banner.show {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 64px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--bg-elev);
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--bg-elev);
+      color: var(--accent-2);
+      -webkit-text-fill-color: var(--accent-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      -webkit-text-fill-color: var(--accent-ink);
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      -webkit-text-fill-color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    select option {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .timer-readout {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-2);
+      -webkit-text-fill-color: var(--accent-2);
+      letter-spacing: 0.04em;
+    }
+
+    .exercise-item {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exercise-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .exercise-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .exercise-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr) minmax(0, 1fr) 44px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .set-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .check-btn {
+      min-height: 44px;
+      min-width: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .check-btn.done {
+      background: var(--ok);
+      color: #05130d;
+      -webkit-text-fill-color: #05130d;
+      border-color: var(--ok);
+    }
+
+    .stat-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      -webkit-text-fill-color: var(--text-primary);
+    }
+
+    .meal-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      height: calc(var(--safe-bottom) + 64px);
+      padding: 6px 4px calc(var(--safe-bottom) + 6px);
+      background: rgba(9, 13, 20, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 1px;
+      min-height: 48px;
+    }
+
+    .nav-btn .ico {
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    .nav-btn .lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent);
+      -webkit-text-fill-color: var(--accent);
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      font-size: 0.8rem;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-secondary);
+      -webkit-text-fill-color: var(--text-secondary);
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <!-- Top bar with version tag and theme switcher pills -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="font-display">CB PRO</span>
+      <span class="brand-tag">v3.5</span>
+    </div>
+    <div class="theme-pills" role="group" aria-label="Theme switcher">
+      <button type="button" class="theme-pill" data-action="set-theme" data-theme="coral">Coral</button>
+      <button type="button" class="theme-pill" data-action="set-theme" data-theme="mint">Mint</button>
+      <button type="button" class="theme-pill" data-action="set-theme" data-theme="gold">Gold</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main application viewport -->
+  <main class="container">
+    <div id="errorBanner" class="error-banner" role="alert">
+      <span id="errorText"></span>
+      <button type="button" class="btn btn-sm" data-action="dismiss-error">Dismiss</button>
+    </div>
+    <div id="appView"></div>
+  </main>
+
+  <!-- 6-tab bottom navigation bar -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-btn" data-action="tab" data-tab="train">
+      <span class="ico">🏋️</span>
+      <span class="lbl">Train</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="soccer">
+      <span class="ico">⚽</span>
+      <span class="lbl">Soccer</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="recovery">
+      <span class="ico">🧊</span>
+      <span class="lbl">Recovery</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="recipes">
+      <span class="ico">🍝</span>
+      <span class="lbl">Recipes</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="meals">
+      <span class="ico">📅</span>
+      <span class="lbl">Meals</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="tab" data-tab="grocery">
+      <span class="ico">🛒</span>
+      <span class="lbl">Grocery</span>
+    </button>
+  </nav>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Persistent storage keys for athlete logs and nutrition state
+      const STORAGE_KEYS = {
+        training: "cb_pro_training_v2",
+        nutrition: "cb_pro_nutrition_v1"
+      };
+
+      // Safe localStorage wrapper with in-memory fallback for restricted Safari contexts
+      const memoryStore = new Map();
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (_) {
+            return memoryStore.has(key) ? memoryStore.get(key) : null;
+          }
+        },
+        set(key, val) {
+          try {
+            window.localStorage.setItem(key, val);
+          } catch (_) {
+            memoryStore.set(key, val);
+          }
+        }
+      };
+
+      // Strict bell-pepper ban; onions are explicitly permitted as standard ingredients
+      const BANNED_PATTERNS = [
+        /\bbell\s*peppers?\b/i,
+        /\b(green|red|yellow|orange)\s*peppers?\b/i,
+        /\bcapsicums?\b/i
+      ];
+
+      function isBannedIngredient(name = "") {
+        const normalized = String(name).trim().toLowerCase();
+        if (!normalized) return false;
+        return BANNED_PATTERNS.some((rx) => rx.test(normalized));
+      }
+
+      function validateRecipe(recipe) {
+        if (!recipe || typeof recipe !== "object") return null;
+        if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) return null;
+        const hasBanned = recipe.ingredients.some((ing) => {
+          const label = typeof ing === "string" ? ing : ing?.item || ing?.name || "";
+          return isBannedIngredient(label);
+        });
+        if (hasBanned) return null;
+        return {
+          ...recipe,
+          profile: recipe.profile || "american",
+          sauceNote: recipe.sauceNote || "Sauce on the side",
+          ingredients: recipe.ingredients.map((ing) =>
+            typeof ing === "string"
+              ? { item: ing, amount: 1, unit: "serving", category: "pantry" }
+              : {
+                  item: String(ing.item || ing.name || "").trim(),
+                  amount: Number(ing.amount) > 0 ? Number(ing.amount) : 1,
+                  unit: ing.unit || "serving",
+                  category: ing.category || "pantry"
+                }
+          )
+        };
+      }
+
+      const FALLBACK_RECIPES = [
+        {
+          id: "it-chicken-parm-penne",
+          name: "Crispy Chicken Parm Penne",
+          profile: "italian",
+          sauceNote: "Marinara on the side",
+          macros: { kcal: 780, p: 62, c: 84, f: 20 },
+          ingredients: [
+            { item: "Chicken breast", amount: 8, unit: "oz", category: "protein" },
+            { item: "Penne pasta", amount: 2, unit: "cups cooked", category: "carb" },
+            { item: "Parmesan cheese", amount: 0.25, unit: "cup", category: "dairy" },
+            { item: "Marinara sauce", amount: 0.5, unit: "cup", category: "sauce" },
+            { item: "Garlic", amount: 2, unit: "cloves", category: "pantry" }
+          ],
+          steps: ["Pan-sear breaded chicken until crisp.", "Serve with penne, parmesan, and marinara on the side."]
+        },
+        {
+          id: "it-onion-garlic-meatballs",
+          name: "Onion & Herb Turkey Meatballs with Rigatoni",
+          profile: "italian",
+          sauceNote: "Tomato sauce on the side",
+          macros: { kcal: 740, p: 56, c: 79, f: 19 },
+          ingredients: [
+            { item: "Lean ground turkey", amount: 8, unit: "oz", category: "protein" },
+            { item: "Yellow onion", amount: 0.5, unit: "medium", category: "pantry" },
+            { item: "Rigatoni pasta", amount: 2, unit: "cups cooked", category: "carb" },
+            { item: "Marinara sauce", amount: 0.5, unit: "cup", category: "sauce" }
+          ],
+          steps: ["Mix turkey, diced onion, and Italian herbs; bake at 400F.", "Toss rigatoni with olive oil and keep sauce on the side."]
+        },
+        {
+          id: "it-tuscan-steak-potatoes",
+          name: "Garlic Herb Sirloin & Roasted Potatoes",
+          profile: "italian",
+          sauceNote: "Herb pan jus on the side",
+          macros: { kcal: 790, p: 58, c: 72, f: 26 },
+          ingredients: [
+            { item: "Sirloin steak", amount: 8, unit: "oz", category: "protein" },
+            { item: "Baby potatoes", amount: 10, unit: "oz", category: "carb" },
+            { item: "Red onion", amount: 0.25, unit: "medium", category: "pantry" },
+            { item: "Olive oil", amount: 1, unit: "tbsp", category: "pantry" }
+          ],
+          steps: ["Roast potatoes and onion wedges until golden.", "Sear sirloin to medium and rest before slicing."]
+        },
+        {
+          id: "it-pesto-chicken-gnocchi",
+          name: "Basil Pesto Chicken & Potato Gnocchi",
+          profile: "italian",
+          sauceNote: "Pesto drizzle on the side",
+          macros: { kcal: 750, p: 54, c: 80, f: 22 },
+          ingredients: [
+            { item: "Chicken breast", amount: 8, unit: "oz", category: "protein" },
+            { item: "Potato gnocchi", amount: 1.5, unit: "cups", category: "carb" },
+            { item: "Basil pesto", amount: 2, unit: "tbsp", category: "sauce" }
+          ],
+          steps: ["Pan-toast gnocchi until crisp edges form.", "Add sliced chicken and spoon pesto on the side."]
+        },
+        {
+          id: "it-beef-ragu-spaghetti",
+          name: "Slow-Simmered Beef Ragu Spaghetti",
+          profile: "italian",
+          sauceNote: "Extra ragu on the side",
+          macros: { kcal: 810, p: 57, c: 86, f: 23 },
+          ingredients: [
+            { item: "Lean ground beef", amount: 8, unit: "oz", category: "protein" },
+            { item: "Spaghetti", amount: 2, unit: "cups cooked", category: "carb" },
+            { item: "White onion", amount: 0.5, unit: "medium", category: "pantry" },
+            { item: "Crushed tomatoes", amount: 0.75, unit: "cup", category: "sauce" }
+          ],
+          steps: ["Brown beef with onion and garlic.", "Simmer briefly and serve over spaghetti."]
+        },
+        {
+          id: "am-steak-rice-bowl",
+          name: "Center-Back Steak & Jasmine Rice Bowl",
+          profile: "american",
+          sauceNote: "Chimichurri on the side",
+          macros: { kcal: 770, p: 59, c: 82, f: 20 },
+          ingredients: [
+            { item: "Flank steak", amount: 8, unit: "oz", category: "protein" },
+            { item: "Jasmine rice", amount: 2, unit: "cups cooked", category: "carb" },
+            { item: "Chimichurri", amount: 2, unit: "tbsp", category: "sauce" }
+          ],
+          steps: ["Grill or sear flank steak and slice against the grain.", "Serve over steamed jasmine rice."]
+        },
+        {
+          id: "mx-carnitas-potato-bowl",
+          name: "Crisp Pork Carnitas & Potato Bowl",
+          profile: "mexican",
+          sauceNote: "Salsa verde on the side",
+          macros: { kcal: 790, p: 53, c: 76, f: 28 },
+          ingredients: [
+            { item: "Pork shoulder", amount: 8, unit: "oz", category: "protein" },
+            { item: "Diced potatoes", amount: 1.5, unit: "cups", category: "carb" },
+            { item: "Onion", amount: 0.5, unit: "medium", category: "pantry" },
+            { item: "Salsa verde", amount: 0.25, unit: "cup", category: "sauce" }
+          ],
+          steps: ["Crisp carnitas in a skillet with onion.", "Plate with roasted potatoes and salsa verde on the side."]
+        },
+        {
+          id: "as-teriyaki-salmon-rice",
+          name: "Glazed Salmon & Sticky Rice Bowl",
+          profile: "asian",
+          sauceNote: "Teriyaki glaze on the side",
+          macros: { kcal: 760, p: 50, c: 78, f: 25 },
+          ingredients: [
+            { item: "Salmon fillet", amount: 8, unit: "oz", category: "protein" },
+            { item: "Short-grain rice", amount: 2, unit: "cups cooked", category: "carb" },
+            { item: "Teriyaki glaze", amount: 2, unit: "tbsp", category: "sauce" }
+          ],
+          steps: ["Sear salmon skin-side down until crisp.", "Serve with rice and glaze on the side."]
+        }
+      ];
+
+      async function loadRecipesWithFallback(url = "./recipes.json", fallback = FALLBACK_RECIPES) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          const list = Array.isArray(data) ? data : Array.isArray(data?.recipes) ? data.recipes : [];
+          const valid = list.map(validateRecipe).filter(Boolean);
+          if (valid.length > 0) return valid;
+        } catch (_) {
+          // Offline or sandbox preview fallback
+        }
+        return fallback.map(validateRecipe).filter(Boolean);
+      }
+
+      // 3-phase offseason training blocks (no barbells)
+      const PHASES = {
+        p1: {
+          label: "Phase 1: Base (Dec–Mar)",
+          focus: "Dumbbell/cable/KB strength, unilateral stability, contact durability",
+          days: {
+            A: {
+              title: "Day A — Lower Force & Trunk",
+              exercises: [
+                { id: "db_bss", name: "DB Bulgarian Split Squat", sets: 3, target: "8–10/leg", equip: "DB + Bench" },
+                { id: "kb_rdl", name: "KB / DB Romanian Deadlift", sets: 3, target: "8–10", equip: "KB/DB" },
+                { id: "cable_anti", name: "Cable Pallof Press", sets: 3, target: "12/side", equip: "Cable" }
+              ]
+            },
+            B: {
+              title: "Day B — Upper Push/Pull & Posture",
+              exercises: [
+                { id: "db_inc_press", name: "DB Incline Press", sets: 3, target: "8–12", equip: "DB + Bench" },
+                { id: "cable_row", name: "Seated Cable Row", sets: 3, target: "10–12", equip: "Cable" },
+                { id: "pullup", name: "Pull-Ups / Band Assisted", sets: 3, target: "6–10", equip: "Bar/Band" }
+              ]
+            },
+            C: {
+              title: "Day C — Posterior & Carry",
+              exercises: [
+                { id: "band_nordic", name: "Band-Assisted Ham Curl", sets: 3, target: "10–12", equip: "Band" },
+                { id: "kb_carry", name: "KB Farmer Carry", sets: 3, target: "40m", equip: "KB" },
+                { id: "copenhagen", name: "Copenhagen Plank", sets: 3, target: "25s/side", equip: "Bench" }
+              ]
+            }
+          }
+        },
+        p2: {
+          label: "Phase 2: Power (Apr–May)",
+          focus: "Explosive DB/KB triples, plyo hops, deceleration & sprint prep",
+          days: {
+            A: {
+              title: "Day A — Elastic Lower & Decel",
+              exercises: [
+                { id: "kb_swing", name: "KB Explosive Swings", sets: 4, target: "12", equip: "KB" },
+                { id: "db_step", name: "DB Drive Step-Ups", sets: 3, target: "6/leg", equip: "DB" },
+                { id: "med_rot", name: "Cable Rotational Punch", sets: 3, target: "8/side", equip: "Cable" }
+              ]
+            },
+            B: {
+              title: "Day B — Upper Speed & Shielding",
+              exercises: [
+                { id: "db_push_press", name: "DB Push Press", sets: 3, target: "6–8", equip: "DB" },
+                { id: "cable_chop", name: "High-to-Low Cable Chop", sets: 3, target: "10/side", equip: "Cable" },
+                { id: "db_row_expl", name: "Chest-Supported DB Row", sets: 3, target: "8–10", equip: "DB + Bench" }
+              ]
+            },
+            C: {
+              title: "Day C — Single-Leg Stiffness",
+              exercises: [
+                { id: "db_rev_lunge", name: "DB Reverse Lunge Drive", sets: 3, target: "8/leg", equip: "DB" },
+                { id: "band_hip_drive", name: "Resisted Hip Flexor March", sets: 3, target: "12/leg", equip: "Band" },
+                { id: "side_plank_reach", name: "Side Plank w/ Reach", sets: 3, target: "8/side", equip: "Mat" }
+              ]
+            }
+          }
+        },
+        p3: {
+          label: "Phase 3: Preseason (Jun–Aug)",
+          focus: "Maintenance volume, fresh legs, sharp aerial/duel readiness",
+          days: {
+            A: {
+              title: "Day A — Contrast Lower",
+              exercises: [
+                { id: "db_goblet_sq", name: "DB Goblet Squat", sets: 3, target: "5–6", equip: "DB" },
+                { id: "kb_clean", name: "KB Clean & Press", sets: 3, target: "5/side", equip: "KB" },
+                { id: "cable_anti", name: "Cable Pallof Press", sets: 2, target: "10/side", equip: "Cable" }
+              ]
+            },
+            B: {
+              title: "Day B — Upper Sharpness",
+              exercises: [
+                { id: "db_inc_press", name: "DB Incline Press", sets: 3, target: "6–8", equip: "DB + Bench" },
+                { id: "pullup", name: "Pull-Ups", sets: 3, target: "6–8", equip: "Bar" },
+                { id: "cable_row", name: "Seated Cable Row", sets: 3, target: "8–10", equip: "Cable" }
+              ]
+            },
+            C: {
+              title: "Day C — Groin & Hamstring Shield",
+              exercises: [
+                { id: "copenhagen", name: "Copenhagen Plank", sets: 2, target: "30s/side", equip: "Bench" },
+                { id: "band_nordic", name: "Band-Assisted Ham Curl", sets: 2, target: "8–10", equip: "Band" },
+                { id: "kb_carry", name: "KB Farmer Carry", sets: 2, target: "30m", equip: "KB" }
+              ]
+            }
+          }
+        }
+      };
+
+      const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+      // Phase-matched center-back pitch drills
+      const SOCCER_PHASES = {
+        p1: {
+          title: "Base Pitch Block",
+          focus: "Clean first touch, shoulder scanning, wall passes & controlled landing mechanics",
+          ballMastery: [
+            { id: "bm_scan_wall", name: "2-Touch Wall Pass w/ Shoulder Scan", meta: "4 × 45s/side · Call color before receiving" },
+            { id: "bm_cushion", name: "Inside/Outside Cushion Touch Circuit", meta: "3 × 60s · Keep ball under hips" },
+            { id: "bm_switch", name: "Driven Diagonal Switch Control", meta: "3 × 8/foot · Open hips to midfield" }
+          ],
+          aerialDuels: [
+            { id: "ad_approach", name: "1-Leg Take-Off & Float Timing", meta: "3 × 6/leg · Vertical reach + soft land" },
+            { id: "ad_clear", name: "Zone-14 Clearance Header Targets", meta: "3 × 8 · Clear wide & past penalty spot" }
+          ],
+          conditioning: [
+            { id: "cd_tempo_15", name: "15m Tempo Strides / 15m Walk", meta: "8 reps · 75% speed, zero hamstring strain" },
+            { id: "cd_decel_box", name: "5m Box Decel & Backpedal Reset", meta: "6 reps · 3 crisp plant steps" }
+          ]
+        },
+        p2: {
+          title: "Power & Speed Pitch Block",
+          focus: "High-speed recovery runs, contested aerial timing & sharp braking under fatigue",
+          ballMastery: [
+            { id: "bm_press_exit", name: "Press-Trap Turn & Progressive Pass", meta: "4 × 6/side · Check shoulder on bounce" },
+            { id: "bm_weak_volley", name: "Weak-Foot Half-Volley Distribution", meta: "3 × 8 · Hit chest-to-feet line" }
+          ],
+          aerialDuels: [
+            { id: "ad_shield_jump", name: "Body-Check Shield + Vertical Jump", meta: "4 × 5/side · Legal arm/hip contact" },
+            { id: "ad_backpost", name: "Back-Post Attacking Header Timing", meta: "3 × 6 · Late arrival into box" }
+          ],
+          conditioning: [
+            { id: "cd_curved_30", name: "30m Curved CB Recovery Sprints", meta: "6 reps · 45s recovery" },
+            { id: "cd_shuttle_decel", name: "10-5-10m Brake & Turn Shuttles", meta: "6 reps · Low center of mass" }
+          ]
+        },
+        p3: {
+          title: "Preseason Match-Sharpness Block",
+          focus: "Game-speed CB communication, 1v1 channel defending & repeat-sprint sharpness",
+          ballMastery: [
+            { id: "bm_rondo_cb", name: "CB Rondo / One-Touch Outlet Tempo", meta: "3 × 90s · Voice + early body shape" },
+            { id: "bm_long_line", name: "Line-Breaking Lofted Ball Under Pressure", meta: "3 × 6 · 2-step approach max" }
+          ],
+          aerialDuels: [
+            { id: "ad_duel_seq", name: "2-Ball Aerial Duel Sequence", meta: "3 × 5 · Reset stance immediately" },
+            { id: "ad_set_piece", name: "Set-Piece Mark & First-Contact Clear", meta: "3 × 6 · Track runner blind spot" }
+          ],
+          conditioning: [
+            { id: "cd_repeat_20", name: "20m Repeat Sprint + 12m Jog", meta: "8 reps · Match-minute 70+ feel" },
+            { id: "cd_channel_rec", name: "Channel Cover Sprint & Jockey Brake", meta: "5 reps · Angle striker outside" }
+          ]
+        }
+      };
+
+      function defaultTraining() {
+        return {
+          theme: "coral",
+          tab: "train",
+          phase: "p1",
+          day: "A",
+          logs: {},
+          prs: {},
+          soccer: {
+            completed: {},
+            notes: ""
+          },
+          recovery: {
+            legLoad: "moderate",
+            warmupChecks: { turf: false, ankles: false, hips: false, bands: false },
+            bottles: 0,
+            electrolytes: false
+          }
+        };
+      }
+
+      function defaultNutrition() {
+        return {
+          profile: "all",
+          scale: 1,
+          currentRecipeId: "it-chicken-parm-penne",
+          history: ["it-chicken-parm-penne"],
+          mealPlan: {
+            Mon: "it-chicken-parm-penne",
+            Tue: "am-steak-rice-bowl",
+            Wed: "it-onion-garlic-meatballs",
+            Thu: "mx-carnitas-potato-bowl",
+            Fri: "as-teriyaki-salmon-rice",
+            Sat: "it-tuscan-steak-potatoes",
+            Sun: "it-pesto-chicken-gnocchi"
+          },
+          checkedGrocery: {}
+        };
+      }
+
+      let state = {
+        training: defaultTraining(),
+        nutrition: defaultNutrition(),
+        recipes: FALLBACK_RECIPES
+      };
+
+      let timer = { remaining: 90, running: false, intervalId: null };
+      let soccerTimer = { remaining: 45, running: false, intervalId: null };
+      let toastTimeout = null;
+
+      function showToast(msg) {
+        const toast = document.getElementById("toast");
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+
+      function showError(msg) {
+        const banner = document.getElementById("errorBanner");
+        const text = document.getElementById("errorText");
+        if (banner && text) {
+          text.textContent = msg;
+          banner.classList.add("show");
+        }
+      }
+
+      function clearError() {
+        const banner = document.getElementById("errorBanner");
+        if (banner) banner.classList.remove("show");
+      }
+
+      // Clipboard helper with execCommand fallback for iOS Safari / sandboxed iframes
+      async function copyTextSafe(text, label = "Copied") {
+        const value = String(text ?? "");
+        if (!value) return false;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(value);
+            showToast(label);
+            return true;
+          }
+        } catch (_) {
+          // Fall through to textarea copy fallback
+        }
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) {
+            showToast(label);
+            return true;
+          }
+        } catch (_) {
+          // Ignore fallback errors
+        }
+        showToast("Copy failed — select text manually");
+        return false;
+      }
+
+      function persist() {
+        safeStorage.set(STORAGE_KEYS.training, JSON.stringify(state.training));
+        safeStorage.set(STORAGE_KEYS.nutrition, JSON.stringify(state.nutrition));
+      }
+
+      function applyTheme(theme) {
+        const valid = ["coral", "mint", "gold"].includes(theme) ? theme : "coral";
+        state.training.theme = valid;
+        document.documentElement.setAttribute("data-theme", valid);
+        document.querySelectorAll(".theme-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.theme === valid);
+        });
+      }
+
+      function formatClock(sec) {
+        const s = Math.max(0, Number(sec) || 0);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
+      function setTimerSeconds(sec) {
+        clearInterval(timer.intervalId);
+        timer.running = false;
+        timer.remaining = sec;
+        render();
+      }
+
+      function toggleTimer() {
+        if (timer.running) {
+          clearInterval(timer.intervalId);
+          timer.running = false;
+        } else {
+          if (timer.remaining <= 0) timer.remaining = 90;
+          timer.running = true;
+          timer.intervalId = setInterval(() => {
+            if (timer.remaining > 0) {
+              timer.remaining -= 1;
+              const el = document.getElementById("restReadout");
+              if (el) el.textContent = formatClock(timer.remaining);
+            } else {
+              clearInterval(timer.intervalId);
+              timer.running = false;
+              showToast("Rest complete");
+              render();
+            }
+          }, 1000);
+        }
+        render();
+      }
+
+      function setSoccerTimerSeconds(sec) {
+        clearInterval(soccerTimer.intervalId);
+        soccerTimer.running = false;
+        soccerTimer.remaining = sec;
+        render();
+      }
+
+      function toggleSoccerTimer() {
+        if (soccerTimer.running) {
+          clearInterval(soccerTimer.intervalId);
+          soccerTimer.running = false;
+        } else {
+          if (soccerTimer.remaining <= 0) soccerTimer.remaining = 45;
+          soccerTimer.running = true;
+          soccerTimer.intervalId = setInterval(() => {
+            if (soccerTimer.remaining > 0) {
+              soccerTimer.remaining -= 1;
+              const el = document.getElementById("soccerReadout");
+              if (el) el.textContent = formatClock(soccerTimer.remaining);
+            } else {
+              clearInterval(soccerTimer.intervalId);
+              soccerTimer.running = false;
+              showToast("Interval complete");
+              render();
+            }
+          }, 1000);
+        }
+        render();
+      }
+
+      function renderTrain() {
+        const phaseObj = PHASES[state.training.phase] || PHASES.p1;
+        const dayObj = phaseObj.days[state.training.day] || phaseObj.days.A;
+        const logKey = state.training.phase + "_" + state.training.day;
+        const dayLogs = state.training.logs[logKey] || {};
+
+        const phaseButtons = Object.entries(PHASES)
+          .map(
+            ([key, p]) =>
+              `<button type="button" class="seg-btn ${state.training.phase === key ? "active" : ""}" data-action="set-phase" data-phase="${key}">${p.label}</button>`
+          )
+          .join("");
+
+        const dayButtons = ["A", "B", "C"]
+          .map(
+            (d) =>
+              `<button type="button" class="seg-btn ${state.training.day === d ? "active" : ""}" data-action="set-day" data-day="${d}">Day ${d}</button>`
+          )
+          .join("");
+
+        const exercisesHtml = dayObj.exercises
+          .map((ex) => {
+            const prVal = state.training.prs[ex.id] || 0;
+            const setsHtml = Array.from({ length: ex.sets }, (_, idx) => {
+              const sKey = ex.id + "_s" + idx;
+              const entry = dayLogs[sKey] || { weight: "", reps: "", done: false };
+              return `
+                <div class="set-row">
+                  <span class="set-label">S${idx + 1}</span>
+                  <input type="number" inputmode="decimal" placeholder="lb" value="${entry.weight}" data-log-key="${logKey}" data-set-key="${sKey}" data-field="weight" data-ex-id="${ex.id}" />
+                  <input type="number" inputmode="numeric" placeholder="reps" value="${entry.reps}" data-log-key="${logKey}" data-set-key="${sKey}" data-field="reps" data-ex-id="${ex.id}" />
+                  <button type="button" class="check-btn ${entry.done ? "done" : ""}" data-action="toggle-set" data-log-key="${logKey}" data-set-key="${sKey}">✓</button>
+                </div>`;
+            }).join("");
+
+            return `
+              <div class="exercise-item">
+                <div class="exercise-top">
+                  <div>
+                    <div class="exercise-name">${ex.name}</div>
+                    <div class="exercise-meta">${ex.sets} × ${ex.target} · ${ex.equip}</div>
+                  </div>
+                  <span class="badge">PR: ${prVal} lb</span>
+                </div>
+                ${setsHtml}
+              </div>`;
+          })
+          .join("");
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Offseason Phase</h2>
+                <p class="card-sub">${phaseObj.focus}</p>
+              </div>
+            </div>
+            <div class="segmented">${phaseButtons}</div>
+            <div class="segmented">${dayButtons}</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">${dayObj.title}</h2>
+                <p class="card-sub">Auto-saves sets & PRs locally</p>
+              </div>
+              <div class="row">
+                <span id="restReadout" class="timer-readout">${formatClock(timer.remaining)}</span>
+                <button type="button" class="btn btn-sm btn-primary" data-action="timer-toggle">${timer.running ? "Pause" : "Start"}</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <button type="button" class="btn btn-sm" data-action="timer-set" data-sec="60">60s</button>
+              <button type="button" class="btn btn-sm" data-action="timer-set" data-sec="90">90s</button>
+              <button type="button" class="btn btn-sm" data-action="timer-set" data-sec="120">120s</button>
+            </div>
+          </section>
+
+          <section class="card">
+            ${exercisesHtml}
+          </section>`;
+      }
+
+      function renderSoccer() {
+        const phaseKey = state.training.phase || "p1";
+        const phaseObj = PHASES[phaseKey] || PHASES.p1;
+        const block = SOCCER_PHASES[phaseKey] || SOCCER_PHASES.p1;
+        const completed = state.training.soccer?.completed || {};
+
+        const phaseButtons = Object.entries(PHASES)
+          .map(
+            ([key, p]) =>
+              `<button type="button" class="seg-btn ${phaseKey === key ? "active" : ""}" data-action="set-phase" data-phase="${key}">${p.label}</button>`
+          )
+          .join("");
+
+        const renderDrillGroup = (heading, items) => `
+          <section class="card">
+            <h2 class="card-title font-display">${heading}</h2>
+            ${items
+              .map((dr) => {
+                const key = phaseKey + "_" + dr.id;
+                const done = Boolean(completed[key]);
+                return `
+                  <div class="list-row">
+                    <div>
+                      <div class="exercise-name">${dr.name}</div>
+                      <div class="exercise-meta">${dr.meta}</div>
+                    </div>
+                    <button type="button" class="check-btn ${done ? "done" : ""}" data-action="toggle-soccer-drill" data-drill-key="${key}">✓</button>
+                  </div>`;
+              })
+              .join("")}
+          </section>`;
+
+        const allIds = [
+          ...block.ballMastery.map((d) => phaseKey + "_" + d.id),
+          ...block.aerialDuels.map((d) => phaseKey + "_" + d.id),
+          ...block.conditioning.map((d) => phaseKey + "_" + d.id)
+        ];
+        const doneCount = allIds.filter((id) => completed[id]).length;
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Soccer // ${block.title}</h2>
+                <p class="card-sub">${block.focus}</p>
+              </div>
+              <span class="badge">${doneCount}/${allIds.length} done</span>
+            </div>
+            <div class="segmented">${phaseButtons}</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Pitch Interval Timer</h2>
+                <p class="card-sub">${phaseObj.label} · Ball/duel reps & sprints</p>
+              </div>
+              <div class="row">
+                <span id="soccerReadout" class="timer-readout">${formatClock(soccerTimer.remaining)}</span>
+                <button type="button" class="btn btn-sm btn-primary" data-action="soccer-timer-toggle">${soccerTimer.running ? "Pause" : "Start"}</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <button type="button" class="btn btn-sm" data-action="soccer-timer-set" data-sec="30">30s</button>
+              <button type="button" class="btn btn-sm" data-action="soccer-timer-set" data-sec="45">45s</button>
+              <button type="button" class="btn btn-sm" data-action="soccer-timer-set" data-sec="60">60s</button>
+            </div>
+          </section>
+
+          ${renderDrillGroup("Ball Mastery, First Touch & Scanning", block.ballMastery)}
+          ${renderDrillGroup("Aerial Duel Timing & Jumping", block.aerialDuels)}
+          ${renderDrillGroup("Sprint & Deceleration Conditioning", block.conditioning)}
+
+          <section class="card">
+            <h2 class="card-title font-display">Pitch Session Notes</h2>
+            <textarea id="soccerNotesBox" rows="3" placeholder="Touch quality, scanning cues, turf feel..." data-action="soccer-notes">${state.training.soccer?.notes || ""}</textarea>
+          </section>`;
+      }
+
+      function renderRecovery() {
+        const rec = state.training.recovery;
+        const advice =
+          rec.legLoad === "heavy"
+            ? "Heavy legs today: prioritize aerobic flush, hip/ankle mobility, and skip max sprints."
+            : rec.legLoad === "sprint"
+              ? "Sprint/match load: keep lifting volume low, focus on calves, hamstrings & sodium."
+              : "Balanced load: full prehab + normal hydration target.";
+
+        const checks = [
+          ["turf", "Cold/Turf dynamic warm-up (5m)"],
+          ["ankles", "Tibialis & calf isometric hold"],
+          ["hips", "90/90 hip & groin openers"],
+          ["bands", "Glute medius band walks"]
+        ];
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Fatigue Balancer</h2>
+                <p class="card-sub">${advice}</p>
+              </div>
+            </div>
+            <div class="segmented">
+              <button type="button" class="seg-btn ${rec.legLoad === "heavy" ? "active" : ""}" data-action="leg-load" data-load="heavy">Heavy Legs</button>
+              <button type="button" class="seg-btn ${rec.legLoad === "moderate" ? "active" : ""}" data-action="leg-load" data-load="moderate">Balanced</button>
+              <button type="button" class="seg-btn ${rec.legLoad === "sprint" ? "active" : ""}" data-action="leg-load" data-load="sprint">Sprint Day</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title font-display">Prehab & Turf Checklist</h2>
+            ${checks
+              .map(
+                ([key, label]) => `
+              <div class="list-row">
+                <span>${label}</span>
+                <button type="button" class="check-btn ${rec.warmupChecks[key] ? "done" : ""}" data-action="toggle-warmup" data-key="${key}">✓</button>
+              </div>`
+              )
+              .join("")}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Hydration & Electrolytes</h2>
+                <p class="card-sub">Bottles logged: ${rec.bottles} · Electrolytes: ${rec.electrolytes ? "ON" : "OFF"}</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <button type="button" class="btn btn-primary" data-action="bottle-add">+1 Bottle</button>
+              <button type="button" class="btn" data-action="bottle-reset">Reset</button>
+              <button type="button" class="btn ${rec.electrolytes ? "btn-primary" : ""}" data-action="toggle-electro">Electrolytes</button>
+            </div>
+          </section>`;
+      }
+
+      function renderRecipes() {
+        const nutr = state.nutrition;
+        const profiles = ["all", "italian", "american", "mexican", "asian"];
+        const pool =
+          nutr.profile === "all"
+            ? state.recipes
+            : state.recipes.filter((r) => r.profile === nutr.profile);
+        const recipe =
+          pool.find((r) => r.id === nutr.currentRecipeId) ||
+          pool[0] ||
+          state.recipes[0];
+
+        const scale = Number(nutr.scale) || 1;
+        const m = recipe.macros;
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Recipe Generator</h2>
+                <p class="card-sub">Onions allowed · Bell peppers strictly banned</p>
+              </div>
+              <span class="badge">${nutr.history.length} recent</span>
+            </div>
+            <div class="row">
+              <select data-action="set-profile">
+                ${profiles
+                  .map(
+                    (p) =>
+                      `<option value="${p}" ${nutr.profile === p ? "selected" : ""}>Profile: ${p.toUpperCase()}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <div class="segmented">
+              ${[1, 1.5, 2]
+                .map(
+                  (s) =>
+                    `<button type="button" class="seg-btn ${scale === s ? "active" : ""}" data-action="set-scale" data-scale="${s}">${s}x Scale</button>`
+                )
+                .join("")}
+            </div>
+            <button type="button" class="btn btn-primary" data-action="next-recipe">Generate No-Repeat Recipe</button>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">${recipe.name}</h2>
+                <p class="card-sub">${recipe.profile.toUpperCase()} · ${recipe.sauceNote}</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="stat-box"><div class="stat-val">${Math.round(m.kcal * scale)}</div><div class="stat-lbl">kcal</div></div>
+              <div class="stat-box"><div class="stat-val">${Math.round(m.p * scale)}g</div><div class="stat-lbl">Protein</div></div>
+              <div class="stat-box"><div class="stat-val">${Math.round(m.c * scale)}g</div><div class="stat-lbl">Carbs</div></div>
+            </div>
+            <div class="muted"><strong>Ingredients:</strong></div>
+            ${recipe.ingredients
+              .map(
+                (i) =>
+                  `<div class="list-row"><span>${i.item}</span><span>${Number((i.amount * scale).toFixed(2))} ${i.unit}</span></div>`
+              )
+              .join("")}
+            <ol class="steps-list">
+              ${recipe.steps.map((st) => `<li>${st}</li>`).join("")}
+            </ol>
+          </section>`;
+      }
+
+      function renderMeals() {
+        const byId = Object.fromEntries(state.recipes.map((r) => [r.id, r]));
+        return `
+          <section class="card">
+            <h2 class="card-title font-display">7-Day Meal Rotation</h2>
+            <p class="card-sub">Swap any day's anchor meal; grocery list updates automatically.</p>
+            ${DAYS_OF_WEEK.map((day) => {
+              const selectedId = state.nutrition.mealPlan[day] || state.recipes[0].id;
+              const rec = byId[selectedId] || state.recipes[0];
+              return `
+                <div class="meal-card">
+                  <div class="card-head">
+                    <strong>${day}</strong>
+                    <span class="badge">${rec.macros.p}g P · ${rec.macros.kcal} kcal</span>
+                  </div>
+                  <select data-meal-day="${day}">
+                    ${state.recipes
+                      .map(
+                        (r) =>
+                          `<option value="${r.id}" ${r.id === selectedId ? "selected" : ""}>${r.name} (${r.profile})</option>`
+                      )
+                      .join("")}
+                  </select>
+                </div>`;
+            }).join("")}
+          </section>`;
+      }
+
+      function buildGroceryItems() {
+        const byId = Object.fromEntries(state.recipes.map((r) => [r.id, r]));
+        const agg = new Map();
+        const scale = Number(state.nutrition.scale) || 1;
+
+        DAYS_OF_WEEK.forEach((day) => {
+          const rec = byId[state.nutrition.mealPlan[day]] || state.recipes[0];
+          rec.ingredients.forEach((ing) => {
+            const key = ing.item.toLowerCase() + "|" + ing.unit;
+            const prev = agg.get(key) || {
+              item: ing.item,
+              unit: ing.unit,
+              category: ing.category,
+              amount: 0
+            };
+            prev.amount += ing.amount * scale;
+            agg.set(key, prev);
+          });
+        });
+
+        return Array.from(agg.values()).sort((a, b) => a.category.localeCompare(b.category));
+      }
+
+      function renderGrocery() {
+        const scale = Number(state.nutrition.scale) || 1;
+        const items = buildGroceryItems();
+        const backupJson = JSON.stringify(
+          { training: state.training, nutrition: state.nutrition },
+          null,
+          2
+        );
+
+        return `
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">Grocery Checklist</h2>
+                <p class="card-sub">Aggregated from 7-day plan at ${scale}x scale</p>
+              </div>
+              <button type="button" class="btn btn-sm" data-action="copy-grocery">Copy Grocery List</button>
+            </div>
+            ${items
+              .map((it) => {
+                const k = it.item + "|" + it.unit;
+                const checked = Boolean(state.nutrition.checkedGrocery[k]);
+                return `
+                  <div class="list-row">
+                    <div>
+                      <div>${it.item}</div>
+                      <div class="muted">${it.category} · ${Number(it.amount.toFixed(2))} ${it.unit}</div>
+                    </div>
+                    <button type="button" class="check-btn ${checked ? "done" : ""}" data-action="toggle-grocery" data-gkey="${encodeURIComponent(k)}">✓</button>
+                  </div>`;
+              })
+              .join("")}
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title font-display">JSON Backup & Code Copy</h2>
+                <p class="card-sub">Export logs or copy the full single-file app HTML</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-primary" data-action="copy-code">Copy Code</button>
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-primary" data-action="export-json">Download .json</button>
+              <button type="button" class="btn" data-action="import-json">Import Backup</button>
+            </div>
+            <textarea id="backupBox" rows="6" aria-label="Backup JSON">${backupJson}</textarea>
+          </section>`;
+      }
+
+      function render() {
+        const activeTab = state.training.tab || "train";
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === activeTab);
+        });
+
+        const view = document.getElementById("appView");
+        if (!view) return;
+        if (activeTab === "soccer") view.innerHTML = renderSoccer();
+        else if (activeTab === "recovery") view.innerHTML = renderRecovery();
+        else if (activeTab === "recipes") view.innerHTML = renderRecipes();
+        else if (activeTab === "meals") view.innerHTML = renderMeals();
+        else if (activeTab === "grocery") view.innerHTML = renderGrocery();
+        else view.innerHTML = renderTrain();
+      }
+
+      function handleAction(el) {
+        const action = el.dataset.action;
+        if (!action) return;
+
+        if (action === "dismiss-error") return clearError();
+        if (action === "set-theme") {
+          applyTheme(el.dataset.theme);
+          persist();
+          showToast("Theme: " + el.dataset.theme);
+          return;
+        }
+        if (action === "tab") {
+          state.training.tab = el.dataset.tab;
+          persist();
+          render();
+          return;
+        }
+        if (action === "set-phase") {
+          state.training.phase = el.dataset.phase;
+          persist();
+          render();
+          return;
+        }
+        if (action === "set-day") {
+          state.training.day = el.dataset.day;
+          persist();
+          render();
+          return;
+        }
+        if (action === "timer-set") return setTimerSeconds(Number(el.dataset.sec) || 90);
+        if (action === "timer-toggle") return toggleTimer();
+        if (action === "soccer-timer-set") return setSoccerTimerSeconds(Number(el.dataset.sec) || 45);
+        if (action === "soccer-timer-toggle") return toggleSoccerTimer();
+
+        if (action === "toggle-soccer-drill") {
+          const k = el.dataset.drillKey;
+          state.training.soccer = state.training.soccer || { completed: {}, notes: "" };
+          state.training.soccer.completed[k] = !state.training.soccer.completed[k];
+          persist();
+          render();
+          return;
+        }
+
+        if (action === "toggle-set") {
+          const { logKey, setKey } = el.dataset;
+          state.training.logs[logKey] = state.training.logs[logKey] || {};
+          const prev = state.training.logs[logKey][setKey] || { weight: "", reps: "", done: false };
+          prev.done = !prev.done;
+          state.training.logs[logKey][setKey] = prev;
+          persist();
+          render();
+          return;
+        }
+
+        if (action === "leg-load") {
+          state.training.recovery.legLoad = el.dataset.load;
+          persist();
+          render();
+          return;
+        }
+        if (action === "toggle-warmup") {
+          const k = el.dataset.key;
+          state.training.recovery.warmupChecks[k] = !state.training.recovery.warmupChecks[k];
+          persist();
+          render();
+          return;
+        }
+        if (action === "bottle-add") {
+          state.training.recovery.bottles += 1;
+          persist();
+          render();
+          return;
+        }
+        if (action === "bottle-reset") {
+          state.training.recovery.bottles = 0;
+          persist();
+          render();
+          return;
+        }
+        if (action === "toggle-electro") {
+          state.training.recovery.electrolytes = !state.training.recovery.electrolytes;
+          persist();
+          render();
+          return;
+        }
+
+        if (action === "set-scale") {
+          state.nutrition.scale = Number(el.dataset.scale) || 1;
+          persist();
+          render();
+          return;
+        }
+        if (action === "next-recipe") {
+          const pool =
+            state.nutrition.profile === "all"
+              ? state.recipes
+              : state.recipes.filter((r) => r.profile === state.nutrition.profile);
+          const list = pool.length ? pool : state.recipes;
+          const recent = new Set(state.nutrition.history.slice(-6));
+          const candidates = list.filter((r) => !recent.has(r.id));
+          const pickPool = candidates.length ? candidates : list;
+          const next = pickPool[Math.floor(Math.random() * pickPool.length)];
+          state.nutrition.currentRecipeId = next.id;
+          state.nutrition.history = [...state.nutrition.history.slice(-11), next.id];
+          persist();
+          render();
+          showToast("Rolled: " + next.name);
+          return;
+        }
+        if (action === "toggle-grocery") {
+          const k = decodeURIComponent(el.dataset.gkey || "");
+          state.nutrition.checkedGrocery[k] = !state.nutrition.checkedGrocery[k];
+          persist();
+          render();
+          return;
+        }
+        if (action === "copy-grocery") {
+          const scale = Number(state.nutrition.scale) || 1;
+          const lines = buildGroceryItems().map((it) => {
+            const k = it.item + "|" + it.unit;
+            const mark = state.nutrition.checkedGrocery[k] ? "[x]" : "[ ]";
+            return `${mark} ${it.item} — ${Number((it.amount).toFixed(2))} ${it.unit} (${it.category})`;
+          });
+          copyTextSafe(
+            `CB PRO Grocery List (${scale}x)\n` + lines.join("\n"),
+            "Grocery list copied"
+          );
+          return;
+        }
+        if (action === "copy-code") {
+          const htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          copyTextSafe(htmlSource, "App code copied");
+          return;
+        }
+        if (action === "export-json") {
+          const blob = new Blob(
+            [JSON.stringify({ training: state.training, nutrition: state.nutrition }, null, 2)],
+            { type: "application/json" }
+          );
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "cb_pro_backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Backup exported");
+          return;
+        }
+        if (action === "import-json") {
+          const box = document.getElementById("backupBox");
+          const parsed = JSON.parse(box ? box.value : "{}");
+          if (parsed.training) state.training = { ...defaultTraining(), ...parsed.training };
+          if (parsed.nutrition) state.nutrition = { ...defaultNutrition(), ...parsed.nutrition };
+          applyTheme(state.training.theme);
+          persist();
+          render();
+          showToast("Backup restored");
+        }
+      }
+
+      // Single delegated click & change listeners for iOS Safari stability
+      document.addEventListener("click", (e) => {
+        try {
+          const target = e.target.closest("[data-action]");
+          if (target) handleAction(target);
+        } catch (err) {
+          showError("Action error: " + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        try {
+          const el = e.target;
+          if (el.dataset.action === "set-profile") {
+            state.nutrition.profile = el.value;
+            persist();
+            render();
+            return;
+          }
+          if (el.dataset.action === "soccer-notes") {
+            state.training.soccer = state.training.soccer || { completed: {}, notes: "" };
+            state.training.soccer.notes = el.value;
+            persist();
+            return;
+          }
+          if (el.dataset.mealDay) {
+            state.nutrition.mealPlan[el.dataset.mealDay] = el.value;
+            persist();
+            return;
+          }
+          if (el.dataset.setKey) {
+            const { logKey, setKey, field, exId } = el.dataset;
+            state.training.logs[logKey] = state.training.logs[logKey] || {};
+            const row = state.training.logs[logKey][setKey] || { weight: "", reps: "", done: false };
+            row[field] = el.value;
+            state.training.logs[logKey][setKey] = row;
+            const numWeight = Number(row.weight) || 0;
+            if (numWeight > (state.training.prs[exId] || 0)) {
+              state.training.prs[exId] = numWeight;
+              showToast("New PR: " + numWeight + " lb");
+            }
+            persist();
+          }
+        } catch (err) {
+          showError("Input error: " + (err && err.message ? err.message : String(err)));
+        }
+      });
+
+      async function boot() {
+        try {
+          const rawT = safeStorage.get(STORAGE_KEYS.training);
+          const rawN = safeStorage.get(STORAGE_KEYS.nutrition);
+          if (rawT) state.training = { ...defaultTraining(), ...JSON.parse(rawT) };
+          if (rawN) state.nutrition = { ...defaultNutrition(), ...JSON.parse(rawN) };
+          state.training.soccer = {
+            ...defaultTraining().soccer,
+            ...(state.training.soccer || {}),
+            completed: {
+              ...defaultTraining().soccer.completed,
+              ...(state.training.soccer?.completed || {})
+            }
+          };
+          state.training.recovery = {
+            ...defaultTraining().recovery,
+            ...(state.training.recovery || {}),
+            warmupChecks: {
+              ...defaultTraining().recovery.warmupChecks,
+              ...(state.training.recovery?.warmupChecks || {})
+            }
+          };
+          applyTheme(state.training.theme);
+          state.recipes = await loadRecipesWithFallback("./recipes.json", FALLBACK_RECIPES);
+          render();
+        } catch (err) {
+          showError("Startup error: " + (err && err.message ? err.message : String(err)));
+          render();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
